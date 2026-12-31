@@ -1145,7 +1145,7 @@ through evidence, risk, scope, measurement, staged release, and feedback ownersh
 <details>
 <summary>Read the core curriculum as a book</summary>
 
-The 20-phase core curriculum under `phases/` compiles into a six-volume book series. EPUB and PDF are built by CI from the same core lesson sources and attached to every [GitHub release](https://github.com/rohitg00/ai-engineering-from-scratch/releases); the links below always resolve to the newest release. Volume numbers index the series, not versions: each copy carries a dated edition stamp, and older editions stay downloadable from their release.
+The 20-phase core curriculum under `phases/` compiles into a six-volume book series. EPUB and PDF are built from the same core lesson sources and attached to every [GitHub release](https://github.com/rohitg00/ai-engineering-from-scratch/releases); the links below always resolve to the newest release. Tests and builds run locally or in a Grok Build cloud agent, never in GitHub Actions. To build the books before merging, run `python3 scripts/build_book.py --pdf`. Volume numbers index the series, not versions: each copy carries a dated edition stamp, and older editions stay downloadable from their release.
 
 Certification curricula are intentionally not converted into the books. Their
 AI tutor state, runnable labs, interactive figures, diagnostics, and timed mocks
@@ -1367,7 +1367,7 @@ python3 scripts/lesson_run.py --execute        # actually run, 10s timeout per l
 `--execute` runs each lesson's `code/main.py` (or the first `.py` file) with a
 10-second timeout. Lessons whose entry file starts with a `# requires: pkg1,
 pkg2` comment listing non-stdlib deps are skipped with reason `needs <deps>`.
-The script is opt-in and not wired into CI.
+The script is opt-in.
 
 Stdlib only, Python 3.10+. Set `LINK_CHECK_SKIP=domain1,domain2` to override
 the default skip-list (`twitter.com`, `x.com`, `linkedin.com`,

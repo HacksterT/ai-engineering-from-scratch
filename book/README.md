@@ -25,7 +25,7 @@ python3 scripts/build_book.py --pdf            # adds PDF (needs xelatex + DejaV
 
 Requires pandoc. Optional: `@mermaid-js/mermaid-cli` (mmdc) to render mermaid diagrams as images; without it they become web-edition pointers. Output lands in `dist/book/`.
 
-CI (`.github/workflows/build-book.yml`) builds EPUBs on every push that touches `phases/`, and EPUB + PDF on releases, attaching both to the release.
+Tests and builds run locally or in a Grok Build cloud agent, never in GitHub Actions. When `phases/` or the book pipeline changes, run `python3 scripts/build_book.py --pdf` before merging.
 
 ## What the assembler does per lesson
 

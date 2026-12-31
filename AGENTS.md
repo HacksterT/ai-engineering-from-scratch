@@ -27,7 +27,7 @@ ROADMAP.md                    # phase/lesson status
 glossary/terms.md             # canonical term definitions
 site/
   build.js                    # parses README + ROADMAP + glossary -> data.js
-  data.js                     # generated; rebuilt by CI on main push
+  data.js                     # generated; rebuilt by the Vercel build
 certifications/claude/
   program.json                # program metadata, source policy, official links
   tracks/*.json               # exam blueprint, ordered route, study plans
@@ -40,8 +40,6 @@ manuals/
   <id>/figures/*.svg          # static figures; figure kit sources in figures/src/
   <id>/capture/               # offline capture kit and the records it wrote
 scripts/                      # automation
-.github/workflows/
-  curriculum.yml              # invariant + auto-sync workflow
 ```
 
 ---
@@ -54,7 +52,7 @@ scripts/                      # automation
 4. **Every fenced code block needs a language tag.** Use `text`, `json`, `python`, `typescript`, `rust`, `julia`, `bash`, `console`, `mermaid`, `yaml` as appropriate.
 5. **Original implementations only.** Don't cite external curriculum repos in docs, code comments, or commit text. Cite RFCs, official specs, and academic papers when they are the canonical source.
 6. **Dependency allowlist** (see `Dependencies` below). Stdlib-first.
-7. **Never commit generated files**: `catalog.json` is gitignored, `site/data.js` is rebuilt by CI, `package-lock.json` is never tracked.
+7. **Never commit generated files**: `catalog.json` is gitignored, `site/data.js` is rebuilt by the Vercel build, `package-lock.json` is never tracked.
 
 ---
 
@@ -221,7 +219,7 @@ Run locally before pushing:
 ```bash
 python3 scripts/audit_lessons.py
 python3 scripts/audit_certifications.py
-python3 scripts/check_readme_counts.py        # advisory — CI fixes on merge
+python3 scripts/check_readme_counts.py        # advisory; use --fix to update counts
 node --test site/test_manuals.js && node scripts/audit_manuals.js   # when manuals/ changes
 
 # For each lesson touched:
@@ -229,26 +227,19 @@ cd phases/NN-phase/MM-lesson/code
 python3 main.py && python3 -m unittest discover tests -v   # or the lang equivalent
 ```
 
-CI gates (`.github/workflows/curriculum.yml`):
-
-| Job                              | Trigger      | Behavior                                              |
-|----------------------------------|--------------|-------------------------------------------------------|
-| `audit`                          | push + PR    | Runs `audit_lessons.py`. Blocking.                    |
-| `readme-counts-sync` (main only) | push to main | Rebuilds catalog + auto-fixes README counts.         |
-| `site-rebuild` (main only)       | push to main | Re-runs `node site/build.js`, commits `site/data.js`. |
-| `readme-counts-drift`            | PR           | Advisory only — main self-heals on merge.             |
+Tests and builds run locally or in a Grok Build cloud agent, never in GitHub Actions. Run the checks above before merging, including `python3 scripts/audit_lessons.py`.
 
 ---
 
 ## Automation contract
 
-**CI handles automatically — do not touch in your PR:**
+**Generated content.** GitHub Actions no longer updates these files automatically.
 
-| Surface              | Bot                            | When                |
-|----------------------|--------------------------------|---------------------|
-| `catalog.json`       | rebuilt on demand (gitignored) | every CI job        |
-| `README.md` counts   | `readme-counts-sync`           | on push to main     |
-| `site/data.js`       | `site-rebuild`                 | on push to main     |
+| Surface              | How to rebuild                          |
+|----------------------|-----------------------------------------|
+| `catalog.json`       | `python3 scripts/build_catalog.py` (gitignored) |
+| `README.md` counts   | `python3 scripts/check_readme_counts.py --fix`, after rebuilding the catalog |
+| `site/data.js`       | `node site/build.js`; the Vercel build also rebuilds it |
 
 **You handle:**
 
@@ -266,7 +257,7 @@ Every page shares its own 1200x630 card from `/og/<type>/<id>.png`, rendered by 
 
 - A new static page needs an entry in `PAGES` in `lib/og-cards.js` and an `og:image` tag for `/og/page/<id>.png`. The deploy step in `site/version-assets.js` writes the other image tags and the version.
 - The version also hashes `lib/og-render.js` and `lib/og-fonts/`, so a new layout or atlas gets new URLs without a manual bump.
-- `node scripts/build-og-fonts.js` rebuilds the glyph atlases with Chrome. Run it on a developer machine only, never in CI or the Vercel build.
+- `node scripts/build-og-fonts.js` rebuilds the glyph atlases with Chrome. Run it on a developer machine only, never in the Vercel build.
 
 ---
 
@@ -323,7 +314,7 @@ git push -u origin <your-branch>
 gh pr create --title "feat(phase-NN/MM): add <slug>" --body "<5-line summary>"
 ```
 
-`site/data.js` regenerates on merge — leave it for CI.
+`site/data.js` is rebuilt by the Vercel build. Do not commit it.
 
 ---
 
